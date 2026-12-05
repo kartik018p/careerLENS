@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% set active_page = 'dashboard' %}
+
+{% block title %}Analysis Dashboard — CareerLens{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title" id="dashTitle">Skill Gap Analysis Dashboard</h1>
+    <p class="page-subtitle" id="dashSubtitle">
+      Review your alignment score breakdown, skill-by-skill evidence, and personalized learning roadmap.
+    </p>
+  </div>
+  <div id="dashActions" class="hero-actions hidden">
+    <button type="button" id="downloadJsonBtn" class="btn btn-secondary">Download JSON</button>
+    <button type="button" id="downloadPdfBtn" class="btn btn-secondary">Download PDF</button>
+    <button type="button" id="saveHistoryBtn" class="btn btn-primary">Save to History</button>
+    <a href="{{ url_for('analysis_page') }}" class="btn btn-secondary">Analyze Another Role</a>
+  </div>
+</div>
+
+<div id="dashAlert" class="alert hidden" role="alert"></div>
+
+<div id="dashEmptyState" class="card hidden">
+  <h2 class="card-title">No Analysis Loaded</h2>
+  <p class="card-subtitle">
+    Upload a resume and run a target role analysis, or open a previously saved report from History.
+  </p>
+  <div class="hero-actions">
+    <a href="{{ url_for('upload_page') }}" class="btn btn-primary">Upload Resume</a>
+    <a href="{{ url_for('history_page') }}" class="btn btn-secondary">Open History</a>
+  </div>
+</div>
+
+<div id="dashContent" class="hidden">
+  <!-- KPI Overview -->
+  <div class="grid grid-4" style="margin-bottom:20px;">
+    <div class="card card-compact">
+      <div class="kpi-label">Alignment Score</div>
+      <div class="kpi-value" id="kpiScore">—</div>
+      <div class="kpi-note">Estimated resume-to-job alignment</div>
+    </div>
+    <div class="card card-compact">
+      <div class="kpi-label">Matched Skills</div>
+      <div class="kpi-value" style="color:var(--status-matched-text);" id="kpiMatched">—</div>
+      <div class="kpi-note">Demonstrated with credible evidence</div>
+    </div>
+    <div class="card card-compact">
+      <div class="kpi-label">Partially Matched</div>
+      <div class="kpi-value" style="color:var(--status-partial-text);" id="kpiPartial">—</div>
+      <div class="kpi-note">Limited depth or indirect context</div>
+    </div>
+    <div class="card card-compact">
+      <div class="kpi-label">Missing Skills</div>
+      <div class="kpi-value" style="color:var(--status-missing-text);" id="kpiMissing">—</div>
+      <div class="kpi-note">Not demonstrated in submitted resume</div>
+    </div>
+  </div>
+
+  <!-- Summary & Transparent Score Breakdown -->
+  <div class="grid grid-2" style="margin-bottom:20px;">
+    <div class="card">
+      <h2 class="card-title">Executive Assessment</h2>
+      <p id="overallSummaryText" style="margin:0 0 14px; color:var(--text-secondary);"></p>
+      <div class="alert alert-info" id="scoreDisclaimerBox" style="margin-bottom:0; font-size:0.84rem;"></div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Transparent Score Calculation</h2>
+      <p id="formulaSummaryText" class="card-subtitle" style="margin-bottom:12px;"></p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Weight</th>
+              <th>Items (M / P / X)</th>
+              <th>Points</th>
+            </tr>
+          </thead>
+          <tbody id="scoreBreakdownBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="grid grid-3" style="margin-bottom:24px;">
+    <div class="card">
+      <h2 class="card-title">Skill Match Distribution</h2>
+      <p class="card-subtitle">Matched vs. partial vs. missing requirements.</p>
+      <div class="chart-box">
+        <canvas id="distributionChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Category Breakdown</h2>
+      <p class="card-subtitle">Match status grouped by technical &amp; soft category.</p>
+      <div class="chart-box">
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Priority Breakdown</h2>
+      <p class="card-subtitle">Coverage across Mandatory, Preferred &amp; Soft Skills.</p>
+      <div class="chart-box">
+        <canvas id="priorityChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skill Analysis Table -->
+  <div class="card" style="margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+      <div>
+        <h2 class="card-title" style="margin-bottom:4px;">Detailed Skill Comparison</h2>
+        <p class="card-subtitle" style="margin-bottom:0;">Every requirement evaluated with factual evidence or explicit gap notes.</p>
+      </div>
+      <div class="filter-bar" id="skillFilterBar">
+        <button type="button" class="filter-pill active" data-filter="all">All</button>
+        <button type="button" class="filter-pill" data-filter="Matched">Matched</button>
+        <button type="button" class="filter-pill" data-filter="Partial">Partial</button>
+        <button type="button" class="filter-pill" data-filter="Missing">Missing</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Skill</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Resume Evidence</th>
+            <th>Explanation</th>
+          </tr>
+        </thead>
+        <tbody id="skillTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Personalized Learning Roadmap -->
+  <div class="card" style="margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+      <div>
+        <h2 class="card-title" style="margin-bottom:4px;">Personalized Learning Roadmap</h2>
+        <p class="card-subtitle" style="margin-bottom:0;">
+          Tailored to your missing and partial skills while skipping fundamentals you already demonstrate.
+        </p>
+      </div>
+      <div style="min-width:220px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600; margin-bottom:5px;">
+          <span>Roadmap Progress</span>
+          <span id="roadmapProgressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="roadmapProgressBar" class="progress-fill" style="width:0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="roadmapContainer"></div>
+  </div>
+
+  <!-- Extracted Resume Profile, Recommendations & Limitations -->
+  <div class="grid grid-2">
+    <div class="card">
+      <h2 class="card-title">Actionable Recommendations</h2>
+      <ul id="recommendationsList" style="margin:0; padding-left:18px; color:var(--text-secondary);"></ul>
+      <h3 class="card-title" style="margin-top:20px; font-size:0.95rem;">Analysis Limitations</h3>
+      <ul id="limitationsList" style="margin:0; padding-left:18px; color:var(--text-muted); font-size:0.88rem;"></ul>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Extracted Resume Profile</h2>
+      <p class="card-subtitle">Structured entities identified from your submitted document.</p>
+      <div id="resumeProfileSummary" style="font-size:0.9rem; color:var(--text-secondary);"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

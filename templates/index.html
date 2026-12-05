@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% set active_page = 'home' %}
+
+{% block title %}CareerLens — Resume Intelligence & Career Skill Gap Analyzer{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="hero-eyebrow">Resume Intelligence Platform</span>
+  <h1 class="hero-title">Understand how your resume aligns with real job requirements — and what to learn next.</h1>
+  <p class="hero-desc">
+    CareerLens extracts structured evidence from your resume, interprets technical and soft requirements
+    from your target job role, calculates a transparent alignment score, and builds a realistic, multi-week learning roadmap.
+  </p>
+  <div class="hero-actions">
+    <a href="{{ url_for('upload_page') }}" class="btn btn-primary">Upload Resume</a>
+    <a href="{{ url_for('analysis_page') }}" class="btn btn-secondary">Select Target Role</a>
+    <a href="{{ url_for('history_page') }}" class="btn btn-secondary">View Saved History</a>
+  </div>
+</section>
+
+<section class="section-block">
+  <h2 class="section-heading">How CareerLens Works</h2>
+  <p class="section-lead">Four transparent stages from document upload to an actionable study plan.</p>
+  <div class="grid grid-4">
+    <div class="card card-compact">
+      <div class="step-number">1</div>
+      <h3 class="card-title">Parse Resume</h3>
+      <p class="card-subtitle" style="margin-bottom:0;">
+        Upload a PDF or DOCX resume. Text is extracted and previewed in-memory without permanently storing your original document.
+      </p>
+    </div>
+    <div class="card card-compact">
+      <div class="step-number">2</div>
+      <h3 class="card-title">Interpret Role</h3>
+      <p class="card-subtitle" style="margin-bottom:0;">
+        Choose from 10 engineering and data roles or paste a custom job description to separate mandatory, preferred, and soft skills.
+      </p>
+    </div>
+    <div class="card card-compact">
+      <div class="step-number">3</div>
+      <h3 class="card-title">Verify Evidence</h3>
+      <p class="card-subtitle" style="margin-bottom:0;">
+        Hybrid rule-based normalization and semantic analysis classify each requirement as Matched, Partial, or Missing with resume citations.
+      </p>
+    </div>
+    <div class="card card-compact">
+      <div class="step-number">4</div>
+      <h3 class="card-title">Build Roadmap</h3>
+      <p class="card-subtitle" style="margin-bottom:0;">
+        Get a realistic multi-week roadmap tailored to your existing background, track progress interactively, and export JSON or PDF reports.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <h2 class="section-heading">Built for Clarity Over Keyword Counting</h2>
+  <p class="section-lead">Designed around verifiable evidence, deterministic scoring, and candidate privacy.</p>
+  <div class="grid grid-3">
+    <div class="card">
+      <h3 class="card-title">Evidence-Backed Classification</h3>
+      <p class="card-subtitle" style="margin-bottom:0;">
+        Instead of treating every keyword mention as mastery, CareerLens checks project and work context to distinguish proven experience from partial exposure.
+      </p>
+    </div>
+    <div class="card">
+      <h3 class="card-title">Transparent Python Scoring</h3>
+      <p class="card-subtitle" style="margin-bottom:0;">
+        Alignment scores are computed deterministically in Python (60% mandatory, 20% preferred, 10% experience/projects, 10% soft skills) with full calculation breakdowns.
+      </p>
+    </div>
+    <div class="card">
+      <h3 class="card-title">Consent-Controlled History</h3>
+      <p class="card-subtitle" style="margin-bottom:0;">
+        Save reports to MongoDB only when you opt in. Revisit your roadmap progress anytime or permanently delete saved records with one click.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+      <div>
+        <span class="badge badge-neutral">Illustrative Sample Preview</span>
+        <h2 class="section-heading" style="margin-top:8px;">Example Analysis Output — Python Backend Developer</h2>
+        <p class="card-subtitle" style="margin-bottom:0;">
+          Preview of the structured dashboard output you receive after running an analysis on your resume.
+        </p>
+      </div>
+      <a href="{{ url_for('upload_page') }}" class="btn btn-primary">Analyze Your Resume</a>
+    </div>
+
+    <div class="grid grid-4" style="margin-bottom:20px;">
+      <div class="card card-compact" style="background:var(--bg-page);">
+        <div class="kpi-label">Alignment Score</div>
+        <div class="kpi-value">74%</div>
+        <div class="kpi-note">Estimated resume-to-role fit</div>
+      </div>
+      <div class="card card-compact" style="background:var(--bg-page);">
+        <div class="kpi-label">Matched Skills</div>
+        <div class="kpi-value" style="color:var(--status-matched-text);">6</div>
+        <div class="kpi-note">Credible project or work evidence</div>
+      </div>
+      <div class="card card-compact" style="background:var(--bg-page);">
+        <div class="kpi-label">Partial Matches</div>
+        <div class="kpi-value" style="color:var(--status-partial-text);">2</div>
+        <div class="kpi-note">Mentioned, needs deeper depth</div>
+      </div>
+      <div class="card card-compact" style="background:var(--bg-page);">
+        <div class="kpi-label">Missing Skills</div>
+        <div class="kpi-value" style="color:var(--status-missing-text);">3</div>
+        <div class="kpi-note">Not demonstrated in resume</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Requirement</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Resume Evidence</th>
+            <th>Explanation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Python &amp; Flask</strong></td>
+            <td>Mandatory</td>
+            <td><span class="badge badge-matched">Matched</span></td>
+            <td>Built REST API backend in Flask for Inventory Tracker project</td>
+            <td>Demonstrated applied usage in backend routing and data modeling.</td>
+          </tr>
+          <tr>
+            <td><strong>PostgreSQL / SQL</strong></td>
+            <td>Mandatory</td>
+            <td><span class="badge badge-partial">Partial</span></td>
+            <td>Listed SQL under coursework; no schema or query details in projects</td>
+            <td>Foundational knowledge indicated, but production/project SQL usage is limited.</td>
+          </tr>
+          <tr>
+            <td><strong>Docker</strong></td>
+            <td>Preferred</td>
+            <td><span class="badge badge-missing">Missing</span></td>
+            <td>Not demonstrated in the submitted resume.</td>
+            <td>Containerization is not shown in the submitted document; added to a 3-week roadmap.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

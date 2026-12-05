@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% set active_page = 'analysis' %}
+
+{% block title %}Analyze Target Role — CareerLens{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Configure Role Analysis</h1>
+    <p class="page-subtitle">
+      Select a predefined target role or paste a custom job description. CareerLens will extract role requirements,
+      compare resume evidence, compute an alignment score, and build your learning roadmap.
+    </p>
+  </div>
+  <a href="{{ url_for('upload_page') }}" class="btn btn-secondary">Change Resume</a>
+</div>
+
+<div id="analysisAlert" class="alert hidden" role="alert"></div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2 class="card-title">1. Target Role &amp; Job Description</h2>
+    <p class="card-subtitle">Choose a standard career track or provide a specific job posting.</p>
+
+    <form id="analysisForm">
+      <div class="form-group">
+        <label class="form-label">Analysis Mode</label>
+        <div class="filter-bar">
+          <button type="button" class="filter-pill active" data-mode="predefined" id="modePredefinedBtn">Predefined Job Role</button>
+          <button type="button" class="filter-pill" data-mode="custom" id="modeCustomBtn">Custom Job Description</button>
+        </div>
+      </div>
+
+      <div id="predefinedRoleGroup" class="form-group">
+        <label for="predefinedRoleSelect" class="form-label">Target Job Role</label>
+        <select id="predefinedRoleSelect" class="form-control">
+          <option value="">Loading roles...</option>
+        </select>
+        <p class="form-hint">You can optionally paste a specific job description below to tailor this role further.</p>
+      </div>
+
+      <div id="customRoleGroup" class="form-group hidden">
+        <label for="customRoleInput" class="form-label">Custom Job Title</label>
+        <input type="text" id="customRoleInput" class="form-control" placeholder="e.g., Junior Python Backend Engineer" maxlength="120" />
+      </div>
+
+      <div class="form-group">
+        <label for="jobDescriptionInput" class="form-label">
+          Job Description <span id="jdOptionalTag" class="badge badge-neutral" style="margin-left:6px;">Optional for predefined</span>
+        </label>
+        <textarea id="jobDescriptionInput" class="form-control" placeholder="Paste the responsibilities, required qualifications, and preferred skills from the job posting..."></textarea>
+        <p class="form-hint">Pasting the full job description improves accuracy and distinguishes mandatory vs. preferred requirements.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="userNameInput" class="form-label">Your Name <span style="font-weight:400; color:var(--text-muted);">(optional, for report header)</span></label>
+        <input type="text" id="userNameInput" class="form-control" placeholder="e.g., Aarav Sharma" maxlength="100" />
+      </div>
+
+      <div class="form-group" style="padding:12px 14px; background:var(--bg-page); border:1px solid var(--border-hairline); border-radius:var(--radius-sm);">
+        <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:0.88rem;">
+          <input type="checkbox" id="consentSaveCheckbox" style="margin-top:4px;" />
+          <span>
+            <strong>Save analysis to history (consent required):</strong> Store the structured analysis report and learning roadmap in MongoDB so I can track topic progress and revisit or delete it later.
+          </span>
+        </label>
+      </div>
+
+      <button type="submit" id="runAnalysisBtn" class="btn btn-primary" style="width:100%;">
+        Run Skill Gap Analysis
+      </button>
+    </form>
+
+    <div id="analysisProgressBox" class="hidden" style="margin-top:16px; padding:14px; background:var(--bg-page); border:1px solid var(--border-hairline); border-radius:var(--radius-sm);">
+      <div style="display:flex; align-items:center; gap:10px; font-weight:600; font-size:0.9rem;">
+        <span class="spinner spinner-dark"></span>
+        <span id="analysisProgressStep">Interpreting job requirements and extracting resume profile...</span>
+      </div>
+      <p class="form-hint" style="margin-bottom:0;">This usually takes 8–20 seconds depending on resume and job description length.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">2. Loaded Resume Summary</h2>
+    <p class="card-subtitle">The analysis engine evaluates only what is demonstrated in your submitted resume.</p>
+
+    <div id="noResumeNotice" class="alert alert-warning hidden">
+      No resume is currently loaded. <a href="{{ url_for('upload_page') }}">Upload a PDF or DOCX resume first</a> to run an analysis.
+    </div>
+
+    <div id="loadedResumeBox" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px;">
+        <strong id="loadedFileName">—</strong>
+        <span id="loadedFileMeta" class="badge badge-neutral">—</span>
+      </div>
+      <div id="loadedResumePreview" class="resume-preview-box" style="max-height:360px;"></div>
+    </div>
+
+    <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-hairline);">
+      <h3 class="card-title" style="font-size:0.95rem;">How Alignment Scoring Works</h3>
+      <p class="form-hint" style="margin-bottom:0;">
+        Scores are computed deterministically in Python after semantic verification:
+        <strong>60%</strong> mandatory skills, <strong>20%</strong> preferred skills,
+        <strong>10%</strong> relevant experience &amp; projects, and <strong>10%</strong> soft skills.
+        Partial matches receive 50% credit, and weights normalize automatically if a section has no listed requirements.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

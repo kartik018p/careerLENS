@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set active_page = 'history' %}
+
+{% block title %}Saved History &amp; Privacy — CareerLens{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Saved Analyses &amp; Data Controls</h1>
+    <p class="page-subtitle">
+      Review previously saved analyses, reopen a learning roadmap, export reports, or delete your stored data.
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a href="{{ url_for('analysis_page') }}" class="btn btn-primary">New Analysis</a>
+    <button type="button" id="deleteAllDataBtn" class="btn btn-danger">Delete All My Data</button>
+  </div>
+</div>
+
+<div id="historyAlert" class="alert hidden" role="alert"></div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+    <div>
+      <h2 class="card-title" style="margin-bottom:2px;">Saved Analysis History</h2>
+      <p class="card-subtitle" style="margin-bottom:0;">Reports are only saved when you explicitly consent.</p>
+    </div>
+    <span id="historyUserBadge" class="badge badge-neutral">Session ID: —</span>
+  </div>
+
+  <div id="historyLoading" style="display:flex; align-items:center; gap:10px; color:var(--text-secondary);">
+    <span class="spinner spinner-dark"></span>
+    <span>Loading saved analyses from MongoDB...</span>
+  </div>
+
+  <div id="historyEmpty" class="alert alert-info hidden" style="margin-bottom:0;">
+    No saved analyses found for your browser session yet. Enable the consent checkbox when running an analysis or click "Save to History" on the dashboard.
+  </div>
+
+  <div id="historyTableWrap" class="table-wrap hidden">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Target Role</th>
+          <th>Generated At</th>
+          <th>Alignment Score</th>
+          <th>Matched / Partial / Missing</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="historyTableBody"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

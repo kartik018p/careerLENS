@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% set active_page = 'upload' %}
+
+{% block title %}Upload Resume — CareerLens{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Upload Your Resume</h1>
+    <p class="page-subtitle">
+      Upload a PDF or DOCX resume to extract and inspect its text before matching against a target role.
+      Original files are processed in memory and are not saved permanently on the server.
+    </p>
+  </div>
+  <a href="{{ url_for('analysis_page') }}" id="topNextBtn" class="btn btn-primary hidden">Continue to Role Analysis</a>
+</div>
+
+<div id="uploadAlert" class="alert hidden" role="alert"></div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2 class="card-title">Select Document (PDF or DOCX)</h2>
+    <p class="card-subtitle">Maximum file size: 5 MB. Text-based PDFs and Word (.docx) files are supported.</p>
+
+    <input type="file" id="resumeFileInput" accept=".pdf,.docx" class="hidden" />
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload resume file">
+      <p class="dropzone-title">Drop your resume here, or click to browse</p>
+      <p class="dropzone-sub">Supported formats: .pdf, .docx · Processed in memory</p>
+    </div>
+
+    <div id="fileMetaBox" class="card card-compact hidden" style="margin-top:16px; background:var(--bg-page);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:600; font-size:0.95rem;" id="uploadedFileName">—</div>
+          <div style="font-size:0.82rem; color:var(--text-muted);" id="uploadedFileStats">—</div>
+        </div>
+        <button type="button" id="replaceResumeBtn" class="btn btn-secondary btn-sm">Replace Resume</button>
+      </div>
+    </div>
+
+    <div id="uploadProgressBox" class="hidden" style="margin-top:16px; display:flex; align-items:center; gap:10px; color:var(--text-secondary); font-size:0.9rem;">
+      <span class="spinner spinner-dark"></span>
+      <span>Validating and extracting resume text...</span>
+    </div>
+
+    <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-hairline); font-size:0.84rem; color:var(--text-muted);">
+      <strong>Note on Scanned PDFs:</strong> Image-only or scanned PDFs without embedded selectable text cannot be read because OCR is not enabled. Export your resume directly as a text-based PDF or DOCX.
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px;">
+      <h2 class="card-title" style="margin:0;">Extracted Text Preview</h2>
+      <span id="previewBadge" class="badge badge-neutral">No resume loaded</span>
+    </div>
+    <p class="card-subtitle">Verify that your sections, projects, and skills extracted cleanly before running analysis.</p>
+
+    <div id="resumePreviewEmpty" class="alert alert-info" style="margin-bottom:0;">
+      Upload a PDF or DOCX file on the left to inspect the extracted text here.
+    </div>
+
+    <div id="resumePreviewContainer" class="hidden">
+      <div id="resumePreviewText" class="resume-preview-box"></div>
+      <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button type="button" id="clearResumeBtn" class="btn btn-danger btn-sm">Clear Loaded Resume</button>
+        <a href="{{ url_for('analysis_page') }}" class="btn btn-primary">Next: Select Target Role →</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

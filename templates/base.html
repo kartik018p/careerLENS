@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CareerLens — Resume Intelligence & Skill Gap Analyzer{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('index_page') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="CareerLens logo" width="32" height="32" />
+        <span>CareerLens</span>
+        <span class="brand-tag">Skill Intelligence</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="{{ url_for('index_page') }}" class="nav-link {% if active_page == 'home' %}active{% endif %}">Overview</a>
+        <a href="{{ url_for('upload_page') }}" class="nav-link {% if active_page == 'upload' %}active{% endif %}">Upload Resume</a>
+        <a href="{{ url_for('analysis_page') }}" class="nav-link {% if active_page == 'analysis' %}active{% endif %}">Analyze Role</a>
+        <a href="{{ url_for('dashboard_page') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('history_page') }}" class="nav-link {% if active_page == 'history' %}active{% endif %}">History</a>
+      </nav>
+
+      <div class="header-status" title="Backend API and database status">
+        <span id="headerStatusDot" class="status-dot"></span>
+        <span id="headerStatusText">Checking status</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>CareerLens</strong> · Evidence-based resume skill gap analysis and personalized learning plans.
+      </div>
+      <div>
+        Scores reflect resume-to-role alignment evidence and are not hiring guarantees.
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
